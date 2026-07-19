@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>性格5因子 体験診断｜立正大学 心理学部</title>
+<style>
+  :root{
+    --navy:#1a3b5d;
+    --accent:#e8743b;
+    --you:#e8743b;       /* あなた */
+    --nation:#5b9bd5;    /* 全国平均 */
+    --visitor:#70ad47;   /* 来場者平均 */
+    --bg:#f4f6f9;
+    --card:#ffffff;
+    --ink:#1d2733;
+    --muted:#6b7787;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    background:var(--bg);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;padding:24px;
+  }
+  .stage{width:100%;max-width:880px;}
+  .card{
+    background:var(--card);border-radius:24px;
+    box-shadow:0 18px 50px rgba(26,59,93,.12);
+    padding:48px;
+  }
+  .hidden{display:none!important;}
+
+  /* ---- Title ---- */
+  .brand{color:var(--muted);font-size:18px;letter-spacing:.05em;margin-bottom:8px;}
+  h1{font-size:44px;line-height:1.25;margin:0 0 16px;color:var(--navy);}
+  .lead{font-size:20px;color:var(--muted);line-height:1.7;margin-bottom:36px;}
+  .btn{
+    border:none;border-radius:16px;cursor:pointer;
+    font-family:inherit;font-weight:700;transition:transform .08s,box-shadow .2s;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{
+    background:var(--accent);color:#fff;font-size:26px;
+    padding:22px 56px;box-shadow:0 10px 24px rgba(232,116,59,.35);
+  }
+  .btn-ghost{
+    background:#eef2f7;color:var(--navy);font-size:20px;padding:16px 32px;
+  }
+  .meta{margin-top:28px;color:var(--muted);font-size:15px;}
+  .btn-reset{margin-top:22px;background:none;border:1px solid #d7dee7;color:var(--muted);
+    font-family:inherit;font-size:13px;padding:8px 16px;border-radius:10px;cursor:pointer;}
+  .btn-reset:active{background:#eef2f7;}
+
+  /* ---- Quiz ---- */
+  .progress-wrap{margin-bottom:28px;}
+  .progress-text{display:flex;justify-content:space-between;font-size:16px;color:var(--muted);margin-bottom:10px;}
+  .progress-bar{height:10px;background:#e5eaf1;border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#f2a06b);width:0;transition:width .35s;}
+  .q-pre{font-size:18px;color:var(--muted);margin-bottom:6px;}
+  .q-text{font-size:34px;font-weight:700;line-height:1.4;color:var(--navy);min-height:120px;display:flex;align-items:center;}
+  .scale{display:flex;gap:10px;margin-top:24px;}
+  .scale-btn{
+    flex:1;aspect-ratio:1/1;border:2px solid #dde4ec;background:#fff;border-radius:16px;
+    font-size:24px;font-weight:700;color:var(--navy);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.12s;
+  }
+  .scale-btn:active{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(.94);}
+  .scale-labels{display:flex;justify-content:space-between;margin-top:12px;font-size:15px;color:var(--muted);}
+  .back-link{margin-top:26px;display:inline-block;color:var(--muted);font-size:16px;background:none;border:none;cursor:pointer;}
+
+  /* ---- Result ---- */
+  .result-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+  h2{font-size:32px;color:var(--navy);margin:0;}
+  .nth{color:var(--accent);font-weight:700;font-size:18px;}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 6px;font-size:15px;}
+  .legend span{display:inline-flex;align-items:center;gap:7px;color:var(--ink);}
+  .dot{width:14px;height:14px;border-radius:4px;display:inline-block;}
+  .chart-row{display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:center;}
+  #radar{width:380px;height:380px;max-width:100%;}
+  .traits{flex:1;min-width:280px;}
+  .trait{padding:14px 0;border-bottom:1px solid #eef1f5;}
+  .trait:last-child{border-bottom:none;}
+  .trait-name{font-weight:700;font-size:19px;color:var(--navy);display:flex;justify-content:space-between;align-items:center;}
+  .trait-score{font-size:16px;color:var(--accent);}
+  .trait-desc{font-size:16px;color:var(--muted);margin-top:5px;line-height:1.6;}
+  .cmp{font-size:13px;color:var(--nation);margin-top:3px;}
+  .pct{font-size:14px;font-weight:700;color:var(--accent);margin-top:3px;}
+  .headline{
+    background:linear-gradient(135deg,#fff4ec,#fdeede);
+    border:1px solid #f3d6c2;border-radius:16px;
+    padding:16px 22px;margin:6px 0 18px;font-size:18px;line-height:1.6;color:var(--navy);
+  }
+  .headline b{color:var(--accent);font-size:21px;}
+  .result-actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap;}
+  .note{margin-top:22px;font-size:13px;color:#9aa6b3;line-height:1.6;}
+  .hs-note{font-size:14px;color:var(--muted);margin:2px 0 6px;line-height:1.6;}
+  /* hidden admin */
+  #admin{position:fixed;left:0;top:0;width:64px;height:64px;}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== TITLE ===== -->
+  <section id="screen-title" class="card">
+    <div class="brand">立正大学 心理学部 オープンキャンパス</div>
+    <h1>あなたの性格、<br>5つの軸で見てみよう</h1>
+    <p class="lead">10個の質問に答えるだけ。<br>あなたの「性格プロフィール」を図にして、<br>全国の大学生・今日の来場者の平均とくらべます。所要約1分。</p>
+    <button class="btn btn-primary" onclick="startQuiz()">はじめる</button>
+    <div class="meta">使用尺度：TIPI-J（日本語版 Ten Item Personality Inventory／小塩ら, 2012）</div>
+    <div><button class="btn-reset" onclick="adminReset()">運営用：来場者データをリセット</button></div>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="screen-quiz" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-text"><span id="q-counter">1 / 10</span><span>性格5因子 体験診断</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="q-pre">私は自分自身のことを…</div>
+    <div class="q-text" id="q-text">質問</div>
+    <div class="scale" id="scale"></div>
+    <div class="scale-labels"><span>← まったく違う</span><span>どちらでもない</span><span>強くそう思う →</span></div>
+    <button class="back-link" onclick="prevQuestion()">← 前の質問にもどる</button>
+  </section>
+
+  <!-- ===== RESULT ===== -->
+  <section id="screen-result" class="card hidden">
+    <div class="result-head">
+      <h2>あなたの性格プロフィール</h2>
+      <div class="nth" id="nth"></div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--you)"></i>あなた</span>
+      <span><i class="dot" style="background:var(--nation)"></i>全国の大学生平均</span>
+      <span id="legend-visitor"><i class="dot" style="background:var(--visitor)"></i>来場者平均</span>
+    </div>
+    <p class="hs-note">みなさんは高校生。ここでは&ldquo;ひと足先の大学生&rdquo;（全国平均）とくらべています。</p>
+    <div class="headline" id="headline"></div>
+    <div class="chart-row">
+      <svg id="radar" viewBox="0 0 400 400"></svg>
+      <div class="traits" id="traits"></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="restart()">もう一度／次の人へ</button>
+    </div>
+    <p class="note" id="result-note"></p>
+  </section>
+
+  <div id="admin" ondblclick="adminReset()" title="長押し/ダブルタップで管理"></div>
+</div>
+
+<script>
+/* =========================================================================
+   TIPI-J 性格5因子 体験診断（OC展示用・ローカル試作版）
+   - 集計はlocalStorage（あとでクラウドに差し替え可能：STORE を実装し替える）
+   - 全国平均は【仮の値】。小塩ら(2012)の正規の平均・SDに要差し替え。
+   ========================================================================= */
+
+/* ---- TIPI-J 項目（小塩・阿部・カトローニ, 2012） ---- */
+/* factor: 因子 / rev: 逆転項目フラグ */
+const ITEMS = [
+  {t:"活発で、外向的だと思う",                  factor:"E",  rev:false},
+  {t:"他人に不満をもち、もめごとを起こしやすいと思う", factor:"A",  rev:true },
+  {t:"しっかりしていて、自分に厳しいと思う",        factor:"C",  rev:false},
+  {t:"心配性で、うろたえやすいと思う",            factor:"ES", rev:true },
+  {t:"新しいことが好きで、変わった考えをもつと思う",  factor:"O",  rev:false},
+  {t:"ひかえめで、おとなしいと思う",              factor:"E",  rev:true },
+  {t:"人に気をつかう、やさしい人間だと思う",        factor:"A",  rev:false},
+  {t:"だらしなく、うっかりしていると思う",          factor:"C",  rev:true },
+  {t:"冷静で、気分が安定していると思う",            factor:"ES", rev:false},
+  {t:"発想力に欠けた、平凡な人間だと思う",          factor:"O",  rev:true }
+];
+
+const FACTORS = ["E","A","C","ES","O"];
+const FACTOR_LABEL = {
+  E:"外向性", A:"協調性", C:"勤勉性", ES:"情緒安定性", O:"開放性"
+};
+
+/* ---- 各因子のやわらか解説（高め / 低め） ---- */
+const TRAIT_DESC = {
+  E:{ hi:"人と関わるのが好きで、エネルギッシュ。場を明るくするタイプ。",
+      lo:"落ち着いて自分のペースを大切にする、思慮深いタイプ。" },
+  A:{ hi:"思いやりがあって、人と協力するのが得意。チームで力を発揮。",
+      lo:"自分の意見をはっきり持ち、流されない芯の強さがある。" },
+  C:{ hi:"計画的でコツコツ努力できる、頼れるタイプ。",
+      lo:"柔軟で自由な発想。その場の流れに乗るのが上手。" },
+  ES:{hi:"気持ちの切り替えが上手で、プレッシャーに強い。",
+      lo:"感受性ゆたかで、物事を細やかに感じ取れる。" },
+  O:{ hi:"好奇心おうせいで、新しいことやアイデアが大好き。",
+      lo:"現実的で堅実。安定したやり方を大事にできる。" }
+};
+
+/* ---- 全国平均（小塩・阿部・カトローニ, 2012 TIPI-J, Table 3） ----
+   出典：パーソナリティ研究, 21(1), 40-52. 調査1（大学生 N≈902・平均年齢19.2歳）
+   原典は2項目の合計得点（2〜14点）。本アプリは2項目平均（1〜7点）なので ÷2 で換算。
+   神経症傾向（高=神経症方向）→ 情緒安定性へ反転（8 − 値）。
+     外向性     M=7.83(SD2.97) → 3.92
+     協調性     M=9.48(SD2.16) → 4.74
+     勤勉性     M=6.14(SD2.41) → 3.07
+     神経症傾向 M=9.21(SD2.48) → /2=4.61 → ES=8-4.61=3.39
+     開放性     M=8.03(SD2.48) → 4.02                                     */
+const NATION = { E:3.92, A:4.74, C:3.07, ES:3.39, O:4.02 };
+
+/* ---- 全国の大学生 SD（小塩ら2012 Table 3 の合計SD ÷2＝1〜7点尺度） ----
+   外向性2.97→1.49 / 協調性2.16→1.08 / 勤勉性2.41→1.21 /
+   神経症傾向2.48→1.24（ES反転でSDは不変） / 開放性2.48→1.24       */
+const NATION_SD = { E:1.49, A:1.08, C:1.21, ES:1.24, O:1.24 };
+
+/* 正規分布近似でパーセンタイル（あくまで参考値。分布は厳密には正規でない） */
+function erf(x){
+  const s=x<0?-1:1; x=Math.abs(x);
+  const t=1/(1+0.3275911*x);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return s*y;
+}
+function normCdf(z){ return 0.5*(1+erf(z/Math.SQRT2)); }
+
+/* =========================================================================
+   集計ストア（差し替えポイント）
+   ローカル版：localStorage に各因子スコアの合計と件数を貯める
+   ========================================================================= */
+const STORE = {
+  KEY:"oc_tipi_agg_v1",
+  _mem:null,                              /* localStorageが使えない環境（サンドボックス等）用のメモリ保険 */
+  _read(){
+    try{ const raw=localStorage.getItem(this.KEY); if(raw) return JSON.parse(raw); }catch(e){}
+    return this._mem;                     /* localStorage不可 or 空なら、開いている間はメモリの値を使う */
+  },
+  _write(s){
+    this._mem=s;
+    try{ localStorage.setItem(this.KEY, JSON.stringify(s)); }catch(e){}
+  },
+  load(){ return this._read() || this._empty(); },
+  _empty(){ const s={n:0,sum:{}}; FACTORS.forEach(f=>s.sum[f]=0); return s; },
+  add(scores){
+    const s=this.load();
+    s.n+=1;
+    FACTORS.forEach(f=>s.sum[f]+=scores[f]);
+    this._write(s);
+    return s;
+  },
+  average(){
+    const s=this.load();
+    if(s.n===0) return null;
+    const avg={}; FACTORS.forEach(f=>avg[f]=s.sum[f]/s.n);
+    return {avg, n:s.n};
+  },
+  reset(){ this._mem=this._empty(); try{ localStorage.removeItem(this.KEY); }catch(e){} }
+};
+
+/* =========================================================================
+   フロー
+   ========================================================================= */
+let answers = new Array(ITEMS.length).fill(null);
+let cur = 0;
+
+function show(id){
+  ["screen-title","screen-quiz","screen-result"].forEach(s=>
+    document.getElementById(s).classList.toggle("hidden", s!==id));
+}
+
+function startQuiz(){
+  answers = new Array(ITEMS.length).fill(null);
+  cur = 0;
+  buildScale();
+  renderQuestion();
+  show("screen-quiz");
+}
+
+function buildScale(){
+  const wrap=document.getElementById("scale");
+  wrap.innerHTML="";
+  for(let v=1;v<=7;v++){
+    const b=document.createElement("button");
+    b.className="scale-btn";
+    b.textContent=v;
+    b.onclick=()=>answer(v);
+    wrap.appendChild(b);
+  }
+}
+
+function renderQuestion(){
+  document.getElementById("q-text").textContent = ITEMS[cur].t;
+  document.getElementById("q-counter").textContent = `${cur+1} / ${ITEMS.length}`;
+  document.getElementById("progress-fill").style.width = `${(cur)/ITEMS.length*100}%`;
+}
+
+function answer(v){
+  answers[cur]=v;
+  if(cur < ITEMS.length-1){ cur++; renderQuestion(); }
+  else{ finish(); }
+}
+
+function prevQuestion(){
+  if(cur>0){ cur--; renderQuestion(); }
+  else{ show("screen-title"); }
+}
+
+function computeScores(){
+  const sum={},cnt={};
+  FACTORS.forEach(f=>{sum[f]=0;cnt[f]=0;});
+  ITEMS.forEach((it,i)=>{
+    let v=answers[i];
+    if(it.rev) v=8-v;            /* 逆転 */
+    sum[it.factor]+=v; cnt[it.factor]++;
+  });
+  const sc={}; FACTORS.forEach(f=>sc[f]=sum[f]/cnt[f]);
+  return sc;
+}
+
+function finish(){
+  document.getElementById("progress-fill").style.width="100%";
+  const scores=computeScores();
+  const prev=STORE.average();           /* 自分より前に答えた人たちの平均（自分は除く。0人ならnull） */
+  STORE.add(scores);                    /* 自分を集計に加える（次の人のため） */
+  const myIndex=STORE.load().n;         /* 自分は本日何人目か */
+  renderResult(scores, prev, myIndex);
+  show("screen-result");
+}
+
+/* =========================================================================
+   結果描画
+   ========================================================================= */
+function renderResult(you, visitorAvg, myIndex){
+  // 何人目（自分の番号）
+  document.getElementById("nth").textContent = `本日 ${myIndex} 人目`;
+
+  // 1人目は「自分より前の来場者」がいないので、来場者平均（緑）は出さない
+  const hasVisitor = !!visitorAvg;
+  const lv=document.getElementById("legend-visitor");
+  lv.style.display = hasVisitor ? "" : "none";
+  if(hasVisitor) lv.innerHTML = `<i class="dot" style="background:var(--visitor)"></i>来場者平均（これまで${visitorAvg.n}人）`;
+
+  // レーダー（来場者平均＝自分を除いた、これまでの人たちの平均）
+  drawRadar(you, NATION, hasVisitor ? visitorAvg.avg : null);
+
+  // 各因子の解説＋パーセンタイル
+  const box=document.getElementById("traits");
+  box.innerHTML="";
+  let standout=null;            // 最も平均から離れた因子（=その人の特徴）
+  FACTORS.forEach(f=>{
+    const v=you[f];
+    const z=(v-NATION[f])/NATION_SD[f];
+    const topPct=Math.min(99,Math.max(1,Math.round((1-normCdf(z))*100))); // 上位何%
+    const high = z>=0;
+    const desc = high ? TRAIT_DESC[f].hi : TRAIT_DESC[f].lo;
+    // 上位/下位どちらで見せるか（極端な方を強調）
+    const posText = high
+      ? `全国の大学生で <span style="font-size:17px">上位 ${topPct}%</span>`
+      : `全国の大学生で <span style="font-size:17px">下位 ${100-topPct}%</span>`;
+    if(!standout || Math.abs(z)>Math.abs(standout.z)) standout={f,z,topPct,high};
+    const d=document.createElement("div");
+    d.className="trait";
+    d.innerHTML=`
+      <div class="trait-name">${FACTOR_LABEL[f]}
+        <span class="trait-score">あなた ${v.toFixed(1)} / 7</span></div>
+      <div class="trait-desc">${desc}</div>
+      <div class="cmp"><span style="color:var(--nation)">全国の大学生 ${NATION[f].toFixed(1)}</span>${hasVisitor ? `<span style="color:var(--visitor);margin-left:14px">来場者平均 ${visitorAvg.avg[f].toFixed(1)}</span>` : ""}</div>
+      <div class="pct">${posText}</div>`;
+    box.appendChild(d);
+  });
+
+  // 一番の特徴の見出し
+  const hl=document.getElementById("headline");
+  const sf=standout.f;
+  if(Math.abs(standout.z)<0.25){
+    hl.innerHTML=`あなたは5つの軸がとてもバランス型。<b>平均的でオールラウンド</b>なタイプです。`;
+  }else if(standout.high){
+    hl.innerHTML=`あなたを一番特徴づけるのは <b>${FACTOR_LABEL[sf]}</b>。<br>
+      全国の大学生の中で <b>上位 ${standout.topPct}%</b> ＝ ${TRAIT_DESC[sf].hi}`;
+  }else{
+    hl.innerHTML=`あなたを一番特徴づけるのは <b>${FACTOR_LABEL[sf]}</b>。<br>
+      全国の大学生の中で <b>下位 ${100-standout.topPct}%</b> ＝ ${TRAIT_DESC[sf].lo}`;
+  }
+  if(!hasVisitor){
+    hl.innerHTML = `<b>あなたが本日の最初の参加者です。</b><br>次の人からは「来場者平均（緑の線）」ともくらべられます。<br>` + hl.innerHTML;
+  }
+
+  document.getElementById("result-note").textContent =
+    "※全国の大学生平均・SD＝小塩・阿部・カトローニ(2012) TIPI-J 大学生サンプル（N≈902・平均19.2歳）の値。参加者は高校生なので、比較相手は“大学生”です。上位／下位％は正規分布で近似した参考値。来場者平均は、このiPad内で「あなたより前に回答した人たち」から計算しています。";
+}
+
+/* ---- 自前SVGレーダーチャート（外部ライブラリ不要・完全オフライン） ---- */
+function drawRadar(you, nation, visitor){
+  const svg=document.getElementById("radar");
+  const cx=200, cy=200, R=145, N=FACTORS.length;
+  const min=1, max=7;
+  const ang=i=> (-Math.PI/2) + i*(2*Math.PI/N);
+  const pt=(i,val)=>{
+    const r=R*(val-min)/(max-min);
+    return [cx+r*Math.cos(ang(i)), cy+r*Math.sin(ang(i))];
+  };
+  let s="";
+
+  // グリッド（同心五角形）
+  for(let g=1;g<=4;g++){
+    const rr=R*g/4;
+    let p="";
+    for(let i=0;i<N;i++){
+      const x=cx+rr*Math.cos(ang(i)), y=cy+rr*Math.sin(ang(i));
+      p+=`${i?'L':'M'}${x.toFixed(1)},${y.toFixed(1)} `;
+    }
+    s+=`<path d="${p}Z" fill="none" stroke="#e3e9f0" stroke-width="1"/>`;
+  }
+  // 軸線＋ラベル
+  for(let i=0;i<N;i++){
+    const x=cx+R*Math.cos(ang(i)), y=cy+R*Math.sin(ang(i));
+    s+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e3e9f0" stroke-width="1"/>`;
+    const lx=cx+(R+24)*Math.cos(ang(i)), ly=cy+(R+24)*Math.sin(ang(i));
+    s+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="15" font-weight="700"
+         fill="#1a3b5d" text-anchor="middle" dominant-baseline="middle">${FACTOR_LABEL[FACTORS[i]]}</text>`;
+  }
+  // ポリゴン描画関数
+  const poly=(data,color,fill,w)=>{
+    if(!data) return "";
+    let p="";
+    for(let i=0;i<N;i++){
+      const [x,y]=pt(i,data[FACTORS[i]]);
+      p+=`${i?'L':'M'}${x.toFixed(1)},${y.toFixed(1)} `;
+    }
+    let dots="";
+    for(let i=0;i<N;i++){
+      const [x,y]=pt(i,data[FACTORS[i]]);
+      dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${color}"/>`;
+    }
+    return `<path d="${p}Z" fill="${fill}" stroke="${color}" stroke-width="${w}"/>${dots}`;
+  };
+
+  // 描画順：全国平均→来場者平均→あなた（最前面）
+  s+=poly(nation,  "#5b9bd5","rgba(91,155,213,.10)",2);
+  if(visitor) s+=poly(visitor,"#70ad47","rgba(112,173,71,.10)",2);
+  s+=poly(you,     "#e8743b","rgba(232,116,59,.22)",3);
+
+  svg.innerHTML=s;
+}
+
+function restart(){ show("screen-title"); }
+
+/* ---- 隠し管理：来場者集計のリセット ---- */
+function adminReset(){
+  const info=STORE.average();
+  const n=info?info.n:0;
+  if(confirm(`来場者の集計データ（現在 ${n} 人分）をリセットします。よろしいですか？`)){
+    STORE.reset();
+    alert("集計をリセットしました。0人からスタートします。");
+  }
+}
+</script>
+</body>
+</html>
